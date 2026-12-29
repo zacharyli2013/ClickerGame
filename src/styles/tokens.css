@@ -1,0 +1,36 @@
+:root {
+  color-scheme: light;
+  --ink: #14261f;
+  --ink-soft: #33473e;
+  --forest: #0d3b2e;
+  --forest-deep: #082a21;
+  --cash: #0f7a53;
+  --cash-bright: #17a673;
+  --cash-ink: #0b5f41;
+  --paper: #fff9ec;
+  --paper-bright: #fffcf5;
+  --paper-deep: #f6ecd7;
+  --canvas: #f2ead5;
+  --brass: #d6a23c;
+  --brass-ink: #7a5210;
+  --gold: #f4cc6a;
+  --coral: #de5d3f;
+  --coral-ink: #a33620;
+  --danger: #a33620;
+  --danger-ink: #8c2f1c;
+  --muted: #5f6f66;
+  --focus: #245fd6;
+  --line: rgba(20, 38, 31, 0.12);
+  --line-strong: rgba(20, 38, 31, 0.2);
+  --font-display: 'Fraunces Variable', Fraunces, Georgia, 'Times New Roman', serif;
+  --font-ui: 'DM Sans Variable', 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
+  --sidebar-width: clamp(360px, 29vw, 404px);
+  --topbar-height: 88px;
+  --topbar-actual-height: 88px;
+  --sheet-height: clamp(228px, 42dvh, 430px);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
