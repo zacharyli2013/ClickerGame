@@ -107,6 +107,21 @@ async function openPage(save = null, options = {}) {
     ...options,
   });
   usedContexts.add(context);
+  // Seed exactly once per tab, before any app script runs. The sessionStorage
+  // guard keeps reloads from overwriting progress made during the test.
+  await context.addInitScript(
+    ({ saveData, saveKey }) => {
+      try {
+        if (sessionStorage.getItem('__mc_e2e_seeded') === '1') return;
+        localStorage.clear();
+        if (saveData) localStorage.setItem(saveKey, JSON.stringify(saveData));
+        sessionStorage.setItem('__mc_e2e_seeded', '1');
+      } catch {
+        // about:blank and other opaque origins have no storage access.
+      }
+    },
+    { saveData: save, saveKey: SAVE_KEY },
+  );
   const page = await context.newPage();
   const errors = [];
   page.on('console', (message) => {
@@ -132,18 +147,6 @@ async function openPage(save = null, options = {}) {
     }
   });
 
-  // Seed from a same-origin non-app page so the app's own pagehide autosave
-  // cannot overwrite the fixture before the game boots.
-  await page.goto(new URL('favicon.svg', BASE_URL).href, { waitUntil: 'domcontentloaded' });
-  await page.evaluate(
-    ({ saveData, saveKey }) => {
-      localStorage.clear();
-      sessionStorage.clear();
-      if (saveData) localStorage.setItem(saveKey, JSON.stringify(saveData));
-    },
-    { saveData: save, saveKey: SAVE_KEY },
-  );
-  errors.length = 0; // Ignore any favicon request made by the non-app seeding page.
   await page.goto(BASE_URL, { waitUntil: 'networkidle' });
   await expect(page.locator('[data-testid="bill-button"]')).toBeVisible();
   return { context, page, errors };
@@ -152,6 +155,20 @@ async function openPage(save = null, options = {}) {
 async function openRawPage(rawPrimary, rawBackup, options = {}) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...options });
   usedContexts.add(context);
+  await context.addInitScript(
+    ({ primary, backup, saveKey, backupKey }) => {
+      try {
+        if (sessionStorage.getItem('__mc_e2e_seeded') === '1') return;
+        localStorage.clear();
+        if (primary !== null) localStorage.setItem(saveKey, primary);
+        if (backup !== null) localStorage.setItem(backupKey, backup);
+        sessionStorage.setItem('__mc_e2e_seeded', '1');
+      } catch {
+        // about:blank and other opaque origins have no storage access.
+      }
+    },
+    { primary: rawPrimary, backup: rawBackup, saveKey: SAVE_KEY, backupKey: BACKUP_KEY },
+  );
   const page = await context.newPage();
   const errors = [];
   page.on('console', (message) => {
@@ -173,16 +190,6 @@ async function openRawPage(rawPrimary, rawBackup, options = {}) {
       errors.push(`third-party request: ${url}`);
     }
   });
-  await page.goto(new URL('favicon.svg', BASE_URL).href, { waitUntil: 'domcontentloaded' });
-  await page.evaluate(
-    ({ primary, backup, saveKey, backupKey }) => {
-      localStorage.clear();
-      if (primary !== null) localStorage.setItem(saveKey, primary);
-      if (backup !== null) localStorage.setItem(backupKey, backup);
-    },
-    { primary: rawPrimary, backup: rawBackup, saveKey: SAVE_KEY, backupKey: BACKUP_KEY },
-  );
-  errors.length = 0;
   await page.goto(BASE_URL, { waitUntil: 'networkidle' });
   await expect(page.locator('[data-testid="bill-button"]')).toBeVisible();
   return { context, page, errors };

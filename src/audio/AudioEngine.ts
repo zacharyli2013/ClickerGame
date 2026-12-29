@@ -121,7 +121,10 @@ class AudioEngine {
     // Paper thump + coin pluck whose pitch climbs a fixed pentatonic scale.
     this.noiseBurst(now + 0.004, 0.055, 0.16, 'lowpass', 680, 0.7);
     const safeLevel = Math.max(0, Math.min(20, Math.floor(streakLevel)));
-    const midi = 72 + PENTATONIC[safeLevel % PENTATONIC.length] + 12 * Math.floor(safeLevel / PENTATONIC.length);
+    const midi = Math.min(
+      108,
+      72 + PENTATONIC[safeLevel % PENTATONIC.length] + 12 * Math.floor(safeLevel / PENTATONIC.length),
+    );
     this.pluck(midiToHz(midi), now + 0.008, 0.16, 0.32, this.sfxGain);
     this.pluck(midiToHz(midi + 12), now + 0.012, 0.055, 0.22, this.sfxGain, 0.55);
 
